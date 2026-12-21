@@ -3,8 +3,10 @@
 import { normaliserCode, normaliserMontant, sha256Hex, signer, construireEnveloppe, nomFichierDonnees, horodatageLocal } from './format.js';
 import { lister, obtenir, enregistrer, supprimer, demanderPersistance } from './stockage.js';
 import { compresser, enBase64 } from './photos.js';
+import { lireFragment, lireContenuQr, MOTIF_SERVICE } from './configuration.js';
+import { lireQrCode } from './qr.js';
 
-export const VERSION_APP = '1.0.0';            // à augmenter avec VERSION dans sw.js à chaque publication
+export const VERSION_APP = '1.1.0';            // à augmenter avec VERSION dans sw.js à chaque publication
 const JOURS_CONSERVATION_ENVOYEES = 30;
 const MAX_DEPENSES_PAR_ENVOI = 20;
 const MAX_OCTETS_PAR_ENVOI = 12 * 1024 * 1024;  // photos (avant base64) par requête
@@ -58,19 +60,22 @@ async function rafraichirListe() {
   const toutes = await lister();
   const attente = toutes.filter(d => d.statut === 'a_envoyer');
   const envoyees = toutes.filter(d => d.statut === 'envoyee');
-  remplir($('liste-attente'), attente, true);
-  remplir($('liste-envoyees'), envoyees, false);
+  remplir($('liste-attente'), attente, ouvrirSaisie);
+  remplir($('liste-envoyees'), envoyees, renvoyer);
   $('vide-attente').hidden = attente.length > 0;
   $('vide-envoyees').hidden = envoyees.length > 0;
+  $('effacer-historique').hidden = $('aide-envoyees').hidden = envoyees.length === 0;
+  const enErreur = attente.filter(d => d.erreur).length;
   $('titre-attente').textContent = attente.length ? `À envoyer (${attente.length})` : 'À envoyer';
   $('envoyer').hidden = attente.length === 0;
+  $('envoyer').textContent = enErreur ? `Réessayer l'envoi (${enErreur} en erreur)` : 'Envoyer maintenant';
   if (!reglages.complets) bandeau('Commencez par les réglages (⚙ en haut à droite) : nom du téléphone, code d\'appairage et adresse du service d\'envoi.');
   else if (!$('bandeau').dataset.miseAJour) bandeau(null);
   const libelles = [...new Set(toutes.map(d => d.libelle))].slice(0, 50);
   $('libelles').replaceChildren(...libelles.map(l => Object.assign(document.createElement('option'), { value: l })));
 }
 
-function remplir(ul, depenses, modifiables) {
+function remplir(ul, depenses, action) {
   ul.replaceChildren(...depenses.map(d => {
     const li = $('modele-depense').content.firstElementChild.cloneNode(true);
     li.querySelector('.libelle').textContent = d.libelle;
@@ -78,7 +83,14 @@ function remplir(ul, depenses, modifiables) {
     const photos = d.pieces.length ? ` · ${d.pieces.length} photo(s)` : '';
     const envoi = d.envoyee_le ? ` · envoyée le ${new Date(d.envoyee_le).toLocaleString('fr-FR', { dateStyle: 'short', timeStyle: 'short' })}` : '';
     li.querySelector('.details').textContent = `${dateFr(d.date)} · ${LIBELLES_MODE[d.mode] ?? d.mode}${photos}${envoi}`;
-    if (modifiables) { li.classList.add('cliquable'); li.addEventListener('click', () => ouvrirSaisie(d.id)); }
+    if (d.erreur) {   // envoi tenté et refusé / impossible : mis en évidence jusqu'au prochain envoi réussi
+      li.classList.add('en-erreur');
+      const alerte = li.querySelector('.alerte');
+      alerte.hidden = false;
+      alerte.textContent = `⚠ Échec de l'envoi le ${new Date(d.erreur.le).toLocaleString('fr-FR', { dateStyle: 'short', timeStyle: 'short' })} : ${d.erreur.message}`;
+    }
+    li.classList.add('cliquable');
+    li.addEventListener('click', () => action(d.id));
     return li;
   }));
 }
@@ -110,13 +122,17 @@ function afficherPhotos() {
   $('liste-photos').replaceChildren(...saisie.pieces.map((p, i) => {
     const li = $('modele-photo').content.firstElementChild.cloneNode(true);
     li.querySelector('img').src = p.url;
-    const type = li.querySelector('.type'), valeur = li.querySelector('.duree-valeur'), unite = li.querySelector('.duree-unite');
-    type.value = p.type; valeur.value = p.duree_valeur; unite.value = p.duree_unite;
+    const valeur = li.querySelector('.duree-valeur'), unite = li.querySelector('.duree-unite');
+    const boutonsType = [...li.querySelectorAll('.choix-type button')];
+    const marquerType = () => boutonsType.forEach(b => b.setAttribute('aria-checked', String(b.dataset.type === p.type)));
+    marquerType(); valeur.value = p.duree_valeur; unite.value = p.duree_unite;
     li.querySelector('.description').value = p.description ?? '';
-    type.addEventListener('change', () => {
-      p.type = type.value;
+    for (const b of boutonsType) b.addEventListener('click', () => {
+      if (p.type === b.dataset.type) return;
+      p.type = b.dataset.type;
       [p.duree_valeur, p.duree_unite] = DUREES_PAR_DEFAUT[p.type];
       valeur.value = p.duree_valeur; unite.value = p.duree_unite;
+      marquerType();
     });
     valeur.addEventListener('change', () => { p.duree_valeur = Number(valeur.value); });
     unite.addEventListener('change', () => { p.duree_unite = unite.value; });
@@ -167,7 +183,7 @@ async function enregistrerSaisie(evenement) {
   const existante = saisie.existante ? await obtenir(saisie.id) : null;
   await enregistrer({
     id: saisie.id, date, libelle, montant, mode: $('mode').value, commentaire: $('commentaire').value.trim() || null, pieces,
-    statut: 'a_envoyer', cree_le: existante?.cree_le ?? new Date().toISOString(), envoyee_le: null,
+    statut: 'a_envoyer', cree_le: existante?.cree_le ?? new Date().toISOString(), envoyee_le: null, erreur: existante?.erreur ?? null,
   });
   localStorage.setItem('gc.dernierMode', $('mode').value);
   libererVignettes();
@@ -208,6 +224,9 @@ async function envoyerEnAttente() {
     etatEnvoi(`✓ ${envoyees} dépense(s) envoyée(s).`, 'ok');
   } catch (e) {
     const reste = attente.length - envoyees;
+    const erreur = { message: e.message, le: new Date().toISOString() };
+    for (const d of await lister())   // mises en évidence dans la liste jusqu'au prochain envoi réussi
+      if (d.statut === 'a_envoyer') await enregistrer({ ...d, erreur });
     etatEnvoi(`${reste} dépense(s) non envoyée(s) : ${e.message} Elles restent sur le téléphone ; nouvel essai automatique plus tard.`, 'erreur');
   } finally {
     envoiEnCours = false;
@@ -237,8 +256,33 @@ async function envoyerLot(lot) {
   if (!reponse.ok) throw new Error(reponse.erreur || 'Refus du service d\'envoi.');
 
   const maintenant = new Date().toISOString();
-  for (const d of lot)   // photos supprimées du téléphone une fois envoyées (elles sont dans le mail)
-    await enregistrer({ ...d, statut: 'envoyee', envoyee_le: maintenant, pieces: d.pieces.map(({ blob, ...reste }) => reste) });
+  for (const d of lot)   // photos gardées (renvoi possible) jusqu'à l'effacement de l'historique ou 30 jours
+    await enregistrer({ ...d, statut: 'envoyee', envoyee_le: maintenant, erreur: null });
+}
+
+/** Renvoi d'une dépense déjà envoyée (mail non arrivé) ; un doublon est reconnu et ignoré par Gestion de comptes. */
+async function renvoyer(id) {
+  const d = await obtenir(id);
+  if (!d) return;
+  const sansPhoto = d.pieces.filter(p => !p.blob).length;
+  if (!confirm(`Renvoyer « ${d.libelle} » (${euros(d.montant)}) ?\n\nÀ faire si elle n'apparaît pas dans Gestion de comptes. ` +
+               'Si elle était bien arrivée, le second envoi sera simplement ignoré.' +
+               (sansPhoto ? `\n\n${sansPhoto} photo(s) ne sont plus sur le téléphone et ne seront pas renvoyées.` : ''))) return;
+  await enregistrer({ ...d, statut: 'a_envoyer', envoyee_le: null, erreur: null, pieces: d.pieces.filter(p => p.blob) });
+  etatEnvoi('Dépense remise en envoi.', 'attente');
+  await rafraichirListe();
+  envoyerEnAttente();
+}
+
+/** Efface du téléphone les dépenses envoyées sans erreur (et leurs photos) ; celles en attente ou en erreur restent. */
+async function effacerHistorique() {
+  const envoyees = (await lister()).filter(d => d.statut === 'envoyee');
+  if (!envoyees.length) return;
+  if (!confirm(`Effacer l'historique des ${envoyees.length} dépense(s) envoyée(s) et leurs photos du téléphone ?\n\n` +
+               'Elles restent dans Gestion de comptes. Les dépenses à envoyer ou en erreur sont conservées.')) return;
+  for (const d of envoyees) await supprimer(d.id);
+  etatEnvoi(`Historique effacé (${envoyees.length} dépense(s)).`, 'ok');
+  rafraichirListe();
 }
 
 /** POST en text/plain (requête « simple » : pas de pré-vérification CORS, compatible Apps Script). */
@@ -261,12 +305,43 @@ async function purgerAnciennesEnvoyees() {
 }
 
 // ------------------------------------------------------------------ Réglages (vue)
-function ouvrirReglages() {
+function ouvrirReglages(configuration = null) {
   $('appareil').value = reglages.appareil;
-  $('code').value = reglages.code;
-  $('url').value = reglages.url;
+  $('code').value = configuration?.code ?? reglages.code;
+  $('url').value = configuration?.service ?? reglages.url;
   $('erreur-reglages').hidden = true;
+  etatQr(configuration ? 'Configuration lue. Indiquez le nom de ce téléphone puis touchez « Enregistrer ».' : '', 'ok');
   afficher('reglages');
+  if (configuration && !$('appareil').value) $('appareil').focus();
+}
+
+function etatQr(texte, classe = '') {
+  $('etat-qr').textContent = texte;
+  $('etat-qr').className = 'etat ' + classe;
+  $('etat-qr').hidden = !texte;
+}
+
+/** QR code photographié sur l'écran de l'ordinateur → code d'appairage et adresse du service préremplis. */
+async function scannerQr(fichier) {
+  try {
+    etatQr('Lecture du QR code…', 'attente');
+    const configuration = lireContenuQr(await lireQrCode(fichier));
+    $('code').value = configuration.code;
+    $('url').value = configuration.service;
+    etatQr('✓ QR code lu : code d\'appairage et adresse du service remplis. ' +
+           ($('appareil').value ? 'Touchez « Enregistrer ».' : 'Indiquez le nom de ce téléphone puis touchez « Enregistrer ».'), 'ok');
+    if (!$('appareil').value) $('appareil').focus();
+  } catch (e) { etatQr(e.message, 'erreur'); }
+}
+
+/** Lien de configuration ouvert depuis l'appareil photo du téléphone (…/#config&code=…&service=…). */
+function lireConfigurationDuLien() {
+  if (!location.hash) return null;
+  let configuration = null;
+  try { configuration = lireFragment(location.hash); }
+  catch (e) { bandeau(e.message); }
+  history.replaceState(null, '', location.pathname + location.search);   // le code ne reste pas dans l'adresse
+  return configuration;
 }
 
 function lireReglages() {
@@ -275,7 +350,7 @@ function lireReglages() {
   const url = $('url').value.trim();
   if (!appareil) throw new Error('Indiquez un nom pour ce téléphone.');
   if (!code) throw new Error('Code d\'appairage invalide : 16 caractères, tel qu\'affiché dans Gestion de comptes.');
-  if (!/^https:\/\/script\.google\.com\/macros\/s\/[\w-]+\/exec$/.test(url))
+  if (!MOTIF_SERVICE.test(url))
     throw new Error('Adresse du service invalide : elle doit commencer par https://script.google.com/macros/s/ et finir par /exec.');
   return { appareil, code: code.match(/.{4}/g).join('-'), url };
 }
@@ -315,7 +390,9 @@ function demarrer() {
   $('version').textContent = 'version ' + VERSION_APP;
   $('nouvelle').addEventListener('click', () => ouvrirSaisie(null));
   $('envoyer').addEventListener('click', envoyerEnAttente);
-  $('ouvrir-reglages').addEventListener('click', ouvrirReglages);
+  $('effacer-historique').addEventListener('click', effacerHistorique);
+  $('ouvrir-reglages').addEventListener('click', () => ouvrirReglages());
+  $('scanner-qr').addEventListener('change', async e => { const f = e.target.files[0]; e.target.value = ''; if (f) await scannerQr(f); });
   $('retour').addEventListener('click', () => {
     if ($('bandeau').dataset.miseAJour) { location.reload(); return; }
     libererVignettes(); saisie = null; afficher('liste');
@@ -335,7 +412,11 @@ function demarrer() {
 
   installerServiceWorker();
   demanderPersistance();
-  purgerAnciennesEnvoyees().then(() => { afficher('liste'); envoyerEnAttente(); });
+  const configuration = lireConfigurationDuLien();
+  purgerAnciennesEnvoyees().then(() => {
+    if (configuration) ouvrirReglages(configuration);
+    else { afficher('liste'); envoyerEnAttente(); }
+  });
 }
 
 demarrer();

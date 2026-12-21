@@ -35,7 +35,9 @@
     <ul id="liste-attente" class="liste"></ul>
     <p id="vide-attente" class="discret">Aucune dépense en attente.</p>
 
-    <h2>Envoyées</h2>
+    <div class="titre-section"><h2>Envoyées</h2>
+      <button type="button" id="effacer-historique" class="secondaire petit" hidden>Effacer l'historique</button></div>
+    <p id="aide-envoyees" class="discret" hidden>Une dépense n'est pas arrivée dans Gestion de comptes ? Touchez-la pour la renvoyer.</p>
     <ul id="liste-envoyees" class="liste"></ul>
     <p id="vide-envoyees" class="discret">Aucune dépense envoyée ces 30 derniers jours.</p>
     <p class="pied"><a href="aide.html">Aide et installation</a> · <span id="version"></span></p>
@@ -75,8 +77,10 @@
 
   <!-- ================= Réglages ================= -->
   <form id="vue-reglages" class="vue" hidden novalidate>
-    <p class="discret">À renseigner une seule fois. Le code d'appairage est affiché dans l'application Gestion de comptes
-      (bouton « Mobile… » → Paramètres) ; l'adresse du service d'envoi est fournie à l'installation.</p>
+    <p class="discret">À renseigner une seule fois. Le plus simple : sur l'ordinateur, Gestion de comptes → « Mobile… » →
+      Paramètres → « QR code du téléphone », puis scannez-le ici.</p>
+    <label class="bouton principal grand">📷 Scanner le QR code de l'ordinateur<input type="file" id="scanner-qr" accept="image/*" capture="environment" hidden></label>
+    <p id="etat-qr" class="etat" hidden></p>
     <label>Nom de ce téléphone <input type="text" id="appareil" maxlength="60" placeholder="Téléphone de …" required></label>
     <label>Code d'appairage <input type="text" id="code" maxlength="19" autocapitalize="characters" autocomplete="off" spellcheck="false" placeholder="XXXX-XXXX-XXXX-XXXX" required></label>
     <label>Adresse du service d'envoi <input type="url" id="url" placeholder="https://script.google.com/macros/s/…/exec" required></label>
@@ -89,12 +93,15 @@
 
   <template id="modele-depense">
     <li><div class="ligne"><span class="libelle"></span><span class="montant"></span></div>
-        <div class="details"></div></li>
+        <div class="details"></div><div class="alerte" hidden></div></li>
   </template>
   <template id="modele-photo">
     <li><img alt="Photo">
       <div class="champs-photo">
-        <select class="type"><option value="TICKET">Ticket</option><option value="GARANTIE">Garantie</option></select>
+        <div class="choix-type" role="radiogroup" aria-label="Type de document">
+          <button type="button" role="radio" data-type="TICKET">🧾 Ticket à conserver</button>
+          <button type="button" role="radio" data-type="GARANTIE">🛡️ Garantie</button>
+        </div>
         <span class="duree">à garder <input type="number" class="duree-valeur" min="1" max="999" inputmode="numeric">
           <select class="duree-unite"><option value="SEMAINE">semaine(s)</option><option value="MOIS">mois</option><option value="ANNEE">an(s)</option></select></span>
         <input type="text" class="description" maxlength="300" placeholder="Description (facultatif)">

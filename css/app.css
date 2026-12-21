@@ -48,3 +48,11 @@ button:disabled { opacity: .55; }
 .duree { display: grid; grid-template-columns: auto 70px 1fr; gap: 6px; align-items: center; font-size: 14px; color: var(--secondaire); }
 .pied { margin-top: 30px; text-align: center; font-size: 14px; color: var(--secondaire); }
 .pied a { color: var(--primaire); }
+.choix-type { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+.choix-type button { margin: 0; min-height: 44px; padding: 6px 4px; font-size: 14px; border-radius: 10px; border: 2px solid var(--bordure);
+                     background: #fff; color: var(--texte); }
+.choix-type button[aria-checked="true"] { border-color: var(--primaire); background: var(--primaire); color: #fff; font-weight: 600; }
+.titre-section { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+.titre-section button { width: auto; margin: 0; }
+.liste li.en-erreur { border: 2px solid var(--danger); background: #fdecea; }
+.alerte { margin-top: 6px; font-size: 14px; font-weight: 600; color: var(--danger); }

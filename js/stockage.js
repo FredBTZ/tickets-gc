@@ -1,6 +1,7 @@
 // Dépenses gardées sur le téléphone (IndexedDB, photos comprises) jusqu'à leur envoi.
 // Dépense : {id, date, libelle, montant, mode, commentaire, pieces:[{fichier, type, duree_valeur, duree_unite, description, sha256, blob}],
-//            statut:'a_envoyer'|'envoyee', cree_le, envoyee_le}
+//            statut:'a_envoyer'|'envoyee', cree_le, envoyee_le, erreur:{message, le}|null}
+// Les photos sont gardées après l'envoi (renvoi possible) jusqu'à l'effacement de l'historique ou 30 jours.
 
 const NOM_BASE = 'tickets-gc';
 const MAGASIN = 'depenses';

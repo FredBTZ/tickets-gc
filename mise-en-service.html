@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Tickets GC – mise en service</title>
+  <meta name="theme-color" content="#0f766e">
+  <link rel="icon" href="icones/icone-192.png" type="image/png">
+  <link rel="stylesheet" href="css/app.css">
+  <style>
+    .vue { line-height: 1.55; max-width: 860px; }
+    h2 { margin-top: 30px; }
+    h3 { margin: 18px 0 6px; font-size: 1.05rem; }
+    ol, ul { padding-left: 24px; } li { margin-bottom: 7px; }
+    .encadre { background: #fff; border: 1px solid var(--bordure); border-radius: 12px; padding: 12px 14px; margin: 12px 0; }
+    .attention { background: #fff7d6; border-color: #f0d77a; }
+    kbd { background: #e4e7eb; border-radius: 6px; padding: 1px 6px; font: inherit; font-weight: 600; }
+    code { background: #eef1f4; border-radius: 4px; padding: 0 4px; }
+    nav a { display: inline-block; margin: 4px 12px 4px 0; color: var(--primaire); }
+    .actions { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin: 10px 0; }
+    .actions .bouton { width: auto; padding: 10px 18px; margin: 0; }
+    #etat-copie { margin: 0; }
+  </style>
+</head>
+<body>
+  <header class="entete"><h1>Mise en service de Tickets GC</h1></header>
+  <main class="vue">
+    <p>Cette page s'ouvre depuis <em>Gestion de comptes</em> (<strong>Mobile… → Paramètres → Notice de mise en service…</strong>).
+      Elle se lit <strong>sur l'ordinateur</strong>. Elle prépare, une seule fois, tout ce qu'il faut pour que vos téléphones envoient
+      leurs dépenses à votre ordinateur. Comptez environ 30 minutes.</p>
+
+    <div class="encadre">
+      <strong>Comment ça marche.</strong> Le téléphone envoie chaque dépense à un petit <strong>service d'envoi Google</strong>, qui
+      vous appartient. Ce service la transmet par mail à une <strong>boîte Gmail dédiée</strong>, que Gestion de comptes relève.
+      Chaque foyer a sa propre boîte, son propre service et son propre <strong>code d'appairage</strong>. Seul ce site est commun :
+      il ne contient aucune donnée et ne voit jamais passer vos dépenses.
+    </div>
+
+    <nav><a href="#gmail">1. Boîte Gmail</a><a href="#ordinateur">2. Gestion de comptes</a><a href="#script">3. Service d'envoi</a>
+      <a href="#adresse">4. Adresse du service</a><a href="#telephones">5. Téléphones</a><a href="#reprendre">Reprendre les réglages</a>
+      <a href="#problemes">Problèmes</a></nav>
+
+    <div class="encadre attention">
+      Faites les étapes Google dans une <strong>fenêtre de navigation privée</strong> (<kbd>Ctrl</kbd>+<kbd>Maj</kbd>+<kbd>N</kbd>),
+      connecté uniquement au compte dédié : Google se trompe parfois de compte quand plusieurs sont ouverts.
+      Vous pouvez ouvrir une fenêtre normale à côté (<kbd>Ctrl</kbd>+<kbd>N</kbd>), par exemple pour lire un code reçu dans votre boîte
+      personnelle. Seule la <strong>fermeture</strong> de la fenêtre privée fait perdre la page en cours.
+    </div>
+
+    <h2 id="gmail">1. Créer la boîte Gmail dédiée</h2>
+    <ol>
+      <li>Sur <a href="https://accounts.google.com/signup" target="_blank" rel="noopener">accounts.google.com/signup</a>, créez un compte.
+        À l'étape de l'adresse, choisissez <strong>Créer votre propre adresse Gmail</strong>.
+        <div class="encadre attention"><strong>Tous les mails de cette boîte sont supprimés à chaque relevé.</strong>
+          N'utilisez jamais votre adresse personnelle.</div></li>
+      <li>Vérifiez en cliquant sur le rond de votre initiale, en haut à droite de
+        <a href="https://myaccount.google.com" target="_blank" rel="noopener">myaccount.google.com</a> : il doit afficher une adresse
+        <strong>@gmail.com</strong>.<br>
+        Si l'identifiant ressemble à <code>u1234567890@id.gle</code>, le compte a été créé avec le seul numéro de téléphone et n'a pas
+        de boîte Gmail. Allez dans <strong>Adresses e-mail → Ajouter une adresse e-mail → Créer une adresse Gmail</strong>, ou ouvrez
+        <a href="https://mail.google.com" target="_blank" rel="noopener">mail.google.com</a>, qui propose de la créer.</li>
+      <li>Activez la <strong>validation en deux étapes</strong> :
+        <a href="https://myaccount.google.com/signinoptions/twosv" target="_blank" rel="noopener">myaccount.google.com/signinoptions/twosv</a>
+        (code par SMS).</li>
+      <li>Créez un <strong>mot de passe d'application</strong> sur
+        <a href="https://myaccount.google.com/apppasswords" target="_blank" rel="noopener">myaccount.google.com/apppasswords</a> :
+        nom <code>Gestion de comptes</code>, puis <strong>Créer</strong>. Copiez tout de suite les <strong>16 lettres</strong> affichées :
+        elles ne seront plus jamais montrées. Ne les montrez à personne, même en capture d'écran.</li>
+    </ol>
+
+    <h2 id="ordinateur">2. Régler Gestion de comptes</h2>
+    <p>Dans Gestion de comptes, cliquez sur <strong>Mobile…</strong> puis sur l'onglet <strong>Paramètres</strong> :</p>
+    <ol>
+      <li><strong>Serveur IMAP</strong> <code>imap.gmail.com</code> et <strong>Port</strong> <code>993</code> : déjà remplis.</li>
+      <li><strong>Adresse de la boîte</strong> : l'adresse @gmail.com dédiée.</li>
+      <li><strong>Mot de passe d'application</strong> : collez les 16 lettres. Les espaces n'ont pas d'importance.</li>
+      <li><strong>Code d'appairage</strong> : cliquez sur <strong>Générer un nouveau code</strong>, puis <strong>Copier</strong>.
+        Il servira à l'étape 3.</li>
+      <li>Cochez <strong>Relever automatiquement les mails au démarrage de l'application</strong>.</li>
+      <li>Cliquez sur <strong>Tester la connexion</strong>, puis sur <strong>Enregistrer les paramètres</strong>.
+        <em>Tester ne sauvegarde rien.</em></li>
+    </ol>
+
+    <h2 id="script">3. Installer le service d'envoi Google</h2>
+    <ol>
+      <li>Ouvrez <a href="https://script.google.com/home" target="_blank" rel="noopener">script.google.com/home</a>, cliquez sur
+        <strong>Nouveau projet</strong> et renommez-le <strong>Tickets GC</strong>.</li>
+      <li>Copiez le script avec ce bouton :
+        <div class="actions">
+          <button type="button" id="copier-script" class="bouton principal">📋 Copier le script</button>
+          <a class="bouton" href="apps-script/Code.gs" download="Code.gs">Télécharger Code.gs</a>
+          <p id="etat-copie" class="etat" hidden></p>
+        </div>
+        Dans l'éditeur Google, sélectionnez tout le code existant (<kbd>Ctrl</kbd>+<kbd>A</kbd>), collez (<kbd>Ctrl</kbd>+<kbd>V</kbd>)
+        puis enregistrez (<kbd>Ctrl</kbd>+<kbd>S</kbd>). Le même fichier est aussi fourni avec Gestion de comptes, dans le dossier
+        d'installation : <code>TicketsGC\Code.gs</code>.</li>
+      <li>Cliquez sur la roue dentée ⚙ (<em>Paramètres du projet</em>), puis <strong>Ajouter une propriété du script</strong> :
+        propriété <code>CODE_APPAIRAGE</code>, valeur : le code d'appairage. Cliquez sur
+        <strong>Enregistrer les propriétés du script</strong>.</li>
+      <li>Revenez au code (<strong>&lt; &gt;</strong>), choisissez la fonction <strong>autoriser</strong> dans la liste, puis
+        <strong>▷ Exécuter</strong>.
+        <ul>
+          <li><strong>Examiner les autorisations</strong>, puis choisissez le compte dédié.</li>
+          <li>Au message « Google n'a pas validé cette application » : <strong>Paramètres avancés</strong>, puis
+            <strong>Accéder à Tickets GC</strong>. C'est normal : le « développeur », c'est vous.</li>
+          <li><strong>Cochez</strong> « Envoyer des e-mails depuis votre adresse », puis <strong>Continuer</strong>.</li>
+          <li>Le journal affiche <code>Mails restants aujourd'hui : 100 ; destinataire : &lt;adresse dédiée&gt;</code>.</li>
+        </ul></li>
+      <li><strong>Déployer → Nouveau déploiement</strong>, roue dentée → <strong>Application Web</strong> :
+        exécuter en tant que <strong>Moi</strong>, accès <strong>Tout le monde</strong> (seuls les envois signés avec votre code sont
+        acceptés). Cliquez sur <strong>Déployer</strong> et copiez l'<strong>URL de l'application Web</strong>, qui se termine par
+        <code>/exec</code>.</li>
+      <li>Vérification : ouvrez cette URL dans un onglet. La page doit afficher
+        <code>{"ok":true,"service":"Tickets GC","version":1}</code>.</li>
+    </ol>
+
+    <h2 id="adresse">4. Donner l'adresse du service à Gestion de comptes</h2>
+    <p>Dans <strong>Mobile… → Paramètres</strong>, section <strong>Téléphones</strong>, collez l'URL <code>/exec</code> dans
+      <strong>Adresse du service (/exec)</strong>, puis cliquez sur <strong>Enregistrer les paramètres</strong>.
+      Laissez <strong>Site de l'application</strong> tel quel.</p>
+
+    <h2 id="telephones">5. Installer chaque téléphone</h2>
+    <p>Dans <strong>Mobile… → Paramètres</strong>, cliquez sur <strong>QR code du téléphone…</strong>. Une fenêtre affiche un QR code qui
+      contient le code d'appairage et l'adresse du service.</p>
+    <ul>
+      <li><strong>Android</strong> : scannez le QR code avec l'appareil photo. Le site s'ouvre dans Chrome, déjà réglé.
+        Indiquez le nom du téléphone, touchez <strong>Enregistrer</strong>, puis installez l'application : menu <strong>⋮</strong> →
+        <strong>Installer l'application</strong>.</li>
+      <li><strong>iPhone</strong> : ouvrez d'abord le site dans <strong>Safari</strong> et installez-le
+        (<strong>Partager ⬆</strong> → <strong>Sur l'écran d'accueil</strong> → <strong>Ajouter</strong>). Ouvrez ensuite
+        <strong>Tickets GC</strong> depuis sa nouvelle icône, touchez <strong>⚙</strong> →
+        <strong>Scanner le QR code de l'ordinateur</strong>, photographiez le QR code, indiquez le nom du téléphone et touchez
+        <strong>Enregistrer</strong>.</li>
+      <li>Application déjà installée (Android ou iPhone) : même chemin, <strong>⚙ → Scanner le QR code de l'ordinateur</strong>.</li>
+    </ul>
+    <p>Sur le téléphone, touchez ensuite <strong>Tester l'envoi</strong> : le message doit commencer par
+      « ✓ Service joignable et code correct ». Faites enfin un essai : une dépense « Essai » de 1 € avec une photo, puis, sur
+      l'ordinateur, <strong>Mobile… → Relever les mails maintenant</strong>. Elle apparaît dans <strong>Dépenses reçues</strong> :
+      cliquez sur <strong>Rejeter</strong> pour la supprimer.</p>
+    <div class="encadre attention">Le QR code contient le code d'appairage : ne le montrez qu'aux téléphones de la maison et fermez la
+      fenêtre ensuite. Sans QR code, vous pouvez aussi saisir le code et l'adresse à la main dans les réglages du téléphone.</div>
+
+    <h2 id="reprendre">Reprendre les réglages (réinstallation, autre ordinateur)</h2>
+    <p>Le téléphone et le script Google gardent leur code : reprenez <strong>le même</strong> dans Gestion de comptes.
+      Sa valeur se trouve dans <a href="https://script.google.com/home" target="_blank" rel="noopener">script.google.com/home</a> →
+      <strong>Tickets GC</strong> → ⚙ → <strong>Propriétés du script</strong> → <code>CODE_APPAIRAGE</code>. Collez-la dans la case
+      <strong>Code d'appairage</strong> (sans cliquer sur « Générer un nouveau code »). L'URL <code>/exec</code> se retrouve dans
+      <strong>Déployer → Gérer les déploiements</strong>. Ressaisissez l'adresse et le mot de passe d'application, puis cliquez sur
+      <strong>Enregistrer les paramètres</strong>.</p>
+
+    <h2 id="problemes">Problèmes fréquents</h2>
+    <ul>
+      <li><strong>« Mettez à jour votre compte pour vous connecter – ajoutez une adresse e-mail »</strong> : le compte n'a pas
+        d'adresse Gmail (étape 1.2).</li>
+      <li><strong>« Une erreur s'est produite » en créant le mot de passe d'application</strong> : vérifiez l'adresse Gmail et la
+        validation en deux étapes, déconnectez-vous puis reconnectez-vous avec l'adresse @gmail.com et réessayez, au besoin 15 à
+        30 minutes plus tard.</li>
+      <li><strong>Envois « REFUSEE – Signature invalide »</strong> : le code d'appairage diffère entre le téléphone, le script et
+        l'ordinateur. Remettez le même partout (le QR code règle le téléphone).</li>
+      <li><strong>« Service d'envoi injoignable » sur le téléphone</strong> : pas de réseau ou adresse mal copiée. Les dépenses
+        restent sur le téléphone et repartiront seules.</li>
+    </ul>
+    <p><a href="aide.html">Aide de l'application sur le téléphone</a></p>
+  </main>
+  <script>
+    // Copie du script Google : le fichier est servi par ce même site (aucun appel extérieur).
+    document.getElementById('copier-script').addEventListener('click', async () => {
+      const etat = document.getElementById('etat-copie');
+      etat.hidden = false;
+      try {
+        const reponse = await fetch('apps-script/Code.gs', { cache: 'no-cache' });
+        if (!reponse.ok) throw new Error();
+        await navigator.clipboard.writeText(await reponse.text());
+        etat.className = 'etat ok';
+        etat.textContent = '✓ Script copié : collez-le dans l\'éditeur Google.';
+      } catch {
+        etat.className = 'etat erreur';
+        etat.textContent = 'Copie impossible : utilisez « Télécharger Code.gs » puis ouvrez le fichier avec le Bloc-notes.';
+      }
+    });
+  </script>
+</body>
+</html>

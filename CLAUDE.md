@@ -5,7 +5,8 @@ L'utilisateur échange en français et souhaite qu'on lui explique ce qui est fa
 
 ## Fichiers
 - `js/app.js` (vues, envoi par lots, réglages localStorage `gc.*`) · `js/format.js` (enveloppe signée, partagée avec `FormatMobile.cs`) · `js/stockage.js` (IndexedDB) · `js/photos.js`
-- `sw.js` (cache hors ligne : liste FICHIERS à tenir à jour) · `manifest.webmanifest` · `aide.html` (notice téléphone) · `apps-script/Code.gs` (service d'envoi Google)
+- `js/configuration.js` (lien/QR `#config&code=…&service=…`, partagé avec `Mobile/ConfigurationTelephone.cs`) · `js/qr.js` (décodage : BarcodeDetector sinon `js/vendor/jsQR.js`, tiers, ne pas modifier)
+- `sw.js` (cache hors ligne : liste FICHIERS à tenir à jour) · `manifest.webmanifest` · `aide.html` (notice téléphone) · `mise-en-service.html` (notice ordinateur, bouton « Copier le script ») · `apps-script/Code.gs` (service d'envoi Google, aussi copié dans le package de l'appli de bureau)
 
 ## Règles
 - Toute modification publiée : augmenter `VERSION` (sw.js) **et** `VERSION_APP` (app.js) ensemble ; nouveau fichier → l'ajouter à FICHIERS.
@@ -15,4 +16,4 @@ L'utilisateur échange en français et souhaite qu'on lui explique ce qui est fa
 - CSS : `[hidden]` doit rester prioritaire (`display:none !important`).
 
 ## Commandes
-- `node --test tests/` · `node outils/essai_navigateur.mjs <photo.jpg> <dossier_captures>` (Edge headless, mobile simulé, envoi intercepté)
+- `node --test tests/` · `node outils/essai_navigateur.mjs <photo.jpg> <dossier_captures> [qr.png]` (Edge headless, mobile simulé, envoi intercepté ; qr.png produit côté C# par le test `ConfigurationTelephoneTests` avec `GC_QR_SORTIE=<chemin>`)
