@@ -94,6 +94,7 @@ https://<compte>.github.io/tickets-gc/#config&code=K7QM-3XPA-9RTB-HC4W&service=<
 
 - Le fragment (`#…`) n'est jamais transmis au serveur. L'application le lit puis l'efface de l'adresse.
 - Le lien est produit par `ConfigurationTelephone.Lien` (C#) et lu par `js/configuration.js`. Un vecteur de test commun vérifie que les deux côtés restent d'accord.
+- Le bouton « Scanner » ouvre un viseur en direct (caméra, `getUserMedia`) qui lit le QR code tout seul. Le lien « ou choisir une photo du QR code » sert de secours.
 - Le QR code est décodé dans le téléphone. Le décodeur du navigateur (BarcodeDetector) est utilisé s'il existe. Sinon, c'est `js/vendor/jsQR.js` (jsQR 1.4.0, licence Apache-2.0), chargé seulement au moment du scan.
 
 ## Publier une nouvelle version

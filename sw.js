@@ -1,7 +1,7 @@
 // Service worker : application utilisable hors connexion et mise à jour automatique.
 // À CHAQUE PUBLICATION : augmenter VERSION (et VERSION_APP dans js/app.js). Le navigateur détecte le changement
 // de ce fichier, installe la nouvelle version en arrière-plan et l'application se recharge d'elle-même.
-const VERSION = '1.1.0';
+const VERSION = '1.1.1';
 const CACHE = 'tickets-gc-' + VERSION;
 const FICHIERS = [
   './', 'index.html', 'aide.html', 'manifest.webmanifest', 'css/app.css',

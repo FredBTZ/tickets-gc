@@ -79,7 +79,8 @@
   <form id="vue-reglages" class="vue" hidden novalidate>
     <p class="discret">À renseigner une seule fois. Le plus simple : sur l'ordinateur, Gestion de comptes → « Mobile… » →
       Paramètres → « QR code du téléphone », puis scannez-le ici.</p>
-    <label class="bouton principal grand">📷 Scanner le QR code de l'ordinateur<input type="file" id="scanner-qr" accept="image/*" capture="environment" hidden></label>
+    <button type="button" id="scanner-qr" class="principal grand">📷 Scanner le QR code de l'ordinateur</button>
+    <label class="lien-photo">ou choisir une photo du QR code<input type="file" id="photo-qr" accept="image/*" hidden></label>
     <p id="etat-qr" class="etat" hidden></p>
     <label>Nom de ce téléphone <input type="text" id="appareil" maxlength="60" placeholder="Téléphone de …" required></label>
     <label>Code d'appairage <input type="text" id="code" maxlength="19" autocapitalize="characters" autocomplete="off" spellcheck="false" placeholder="XXXX-XXXX-XXXX-XXXX" required></label>
@@ -108,5 +109,11 @@
         <button type="button" class="retirer danger petit">Retirer</button>
       </div></li>
   </template>
+  <!-- Viseur du QR code (caméra en direct, lecture automatique) -->
+  <div id="viseur" class="viseur" hidden>
+    <video id="video-viseur" playsinline muted></video>
+    <p id="aide-viseur">Visez le QR code affiché par l'ordinateur : il est lu tout seul, sans prendre de photo.</p>
+    <button type="button" id="fermer-viseur" class="secondaire grand">Annuler</button>
+  </div>
 </body>
 </html>

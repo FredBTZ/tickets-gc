@@ -42,3 +42,51 @@ export async function lireQrCode(fichier) {
   } finally { bitmap.close?.(); }
   throw new Error('QR code illisible : cadrez le QR code seul, de face, sans reflet, puis réessayez.');
 }
+
+/**
+ * Viseur en direct : caméra arrière dans l'élément <video>, QR code cherché plusieurs fois par seconde, sans photo à prendre.
+ * surTexte(texte) est appelé à chaque QR code vu ; s'il renvoie true, le viseur s'arrête. Renvoie la fonction d'arrêt.
+ */
+export async function demarrerViseur(video, surTexte) {
+  if (!navigator.mediaDevices?.getUserMedia) {
+    const e = new Error('Viseur indisponible dans ce navigateur.'); e.name = 'NotSupportedError'; throw e;
+  }
+  const flux = await navigator.mediaDevices.getUserMedia(
+    { video: { facingMode: { ideal: 'environment' }, width: { ideal: 1280 }, height: { ideal: 720 } }, audio: false });
+  let actif = true;
+  const arreter = () => { actif = false; flux.getTracks().forEach(t => t.stop()); video.srcObject = null; };
+  try {
+    video.muted = true; video.setAttribute('playsinline', '');
+    video.srcObject = flux;
+    await video.play();
+    let detecteur = null;
+    if ('BarcodeDetector' in self) {
+      try { if ((await BarcodeDetector.getSupportedFormats()).includes('qr_code')) detecteur = new BarcodeDetector({ formats: ['qr_code'] }); }
+      catch { /* jsQR */ }
+    }
+    const jsQR = detecteur ? null : await chargerJsQr();
+    const canvas = document.createElement('canvas');
+    const ctx = canvas.getContext('2d', { willReadFrequently: true });
+    (async () => {
+      while (actif) {
+        let texte = null;
+        try {
+          if (video.readyState >= 2 && video.videoWidth) {
+            if (detecteur) texte = (await detecteur.detect(video))[0]?.rawValue ?? null;
+            else {
+              const echelle = Math.min(1, 800 / Math.max(video.videoWidth, video.videoHeight));
+              canvas.width = Math.round(video.videoWidth * echelle);
+              canvas.height = Math.round(video.videoHeight * echelle);
+              ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
+              texte = jsQR(ctx.getImageData(0, 0, canvas.width, canvas.height).data, canvas.width, canvas.height,
+                           { inversionAttempts: 'dontInvert' })?.data ?? null;
+            }
+          }
+        } catch { /* image pas encore prête */ }
+        if (texte && actif && surTexte(texte) === true) { arreter(); return; }
+        await new Promise(r => setTimeout(r, 200));
+      }
+    })();
+  } catch (e) { arreter(); throw e; }
+  return arreter;
+}

@@ -176,11 +176,11 @@ try {
     "document.querySelectorAll('#liste-attente li.en-erreur').length === 1 && document.getElementById('effacer-historique').hidden");
   await capture('7-historique-efface.png');
 
-  // 11. Réglages : une photo sans QR code est refusée, le QR code de l'ordinateur remplit le code et le service
+  // 11. Réglages : une photo sans QR code est refusée (bouton « ou choisir une photo du QR code »), le QR code de l'ordinateur remplit le code et le service
   const SERVICE_QR = 'https://script.google.com/macros/s/AKfyEssai_123-abc/exec';
   const scanner = async fichier => {
     const { root: r2 } = await cdp('DOM.getDocument');
-    const { nodeId: n2 } = await cdp('DOM.querySelector', { nodeId: r2.nodeId, selector: '#scanner-qr' });
+    const { nodeId: n2 } = await cdp('DOM.querySelector', { nodeId: r2.nodeId, selector: '#photo-qr' });
     await cdp('DOM.setFileInputFiles', { nodeId: n2, files: [resolve(fichier)] });
     await jusqua("!document.getElementById('etat-qr').classList.contains('attente') && !document.getElementById('etat-qr').hidden", 20000);
   };
@@ -193,6 +193,24 @@ try {
     await capture('8-qr-lu.png');
     controles['QR code de l\'ordinateur lu'] = await evaluer(`document.getElementById('etat-qr').classList.contains('ok')
       && document.getElementById('code').value === '${CODE}' && document.getElementById('url').value === '${SERVICE_QR}'`);
+
+    // Viseur en direct : la caméra est simulée par une image animée du QR code (canvas.captureStream)
+    await evaluer("document.getElementById('code').value = ''; document.getElementById('url').value = ''");
+    await evaluer(`(() => {
+      const img = new Image(); img.src = 'data:image/png;base64,${readFileSync(qr).toString('base64')}';
+      const c = document.createElement('canvas'); c.width = 1280; c.height = 720;
+      const x = c.getContext('2d');
+      const dessiner = () => { x.fillStyle = '#ccc'; x.fillRect(0, 0, 1280, 720); if (img.complete) x.drawImage(img, 440, 160, 400, 400); };
+      setInterval(dessiner, 100); dessiner();
+      navigator.mediaDevices.getUserMedia = async () => c.captureStream(10);
+    })()`);
+    await evaluer("document.getElementById('scanner-qr').click()");
+    await jusqua("!document.getElementById('viseur').hidden");
+    await attendre(400);
+    await capture('8b-viseur.png');
+    await jusqua("document.getElementById('viseur').hidden && document.getElementById('code').value !== ''", 15000);
+    controles['viseur en direct : QR code lu sans photo'] = await evaluer(`document.getElementById('code').value === '${CODE}'
+      && document.getElementById('url').value === '${SERVICE_QR}' && document.getElementById('video-viseur').srcObject === null`);
   } else console.log('(pas de qr.png : essai du scan sauté)');
 
   // 12. Lien de configuration (appareil photo d'Android) : réglages préremplis, code retiré de l'adresse

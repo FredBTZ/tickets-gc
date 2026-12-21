@@ -4,9 +4,9 @@ import { normaliserCode, normaliserMontant, sha256Hex, signer, construireEnvelop
 import { lister, obtenir, enregistrer, supprimer, demanderPersistance } from './stockage.js';
 import { compresser, enBase64 } from './photos.js';
 import { lireFragment, lireContenuQr, MOTIF_SERVICE } from './configuration.js';
-import { lireQrCode } from './qr.js';
+import { lireQrCode, demarrerViseur } from './qr.js';
 
-export const VERSION_APP = '1.1.0';            // à augmenter avec VERSION dans sw.js à chaque publication
+export const VERSION_APP = '1.1.1';            // à augmenter avec VERSION dans sw.js à chaque publication
 const JOURS_CONSERVATION_ENVOYEES = 30;
 const MAX_DEPENSES_PAR_ENVOI = 20;
 const MAX_OCTETS_PAR_ENVOI = 12 * 1024 * 1024;  // photos (avant base64) par requête
@@ -321,17 +321,47 @@ function etatQr(texte, classe = '') {
   $('etat-qr').hidden = !texte;
 }
 
-/** QR code photographié sur l'écran de l'ordinateur → code d'appairage et adresse du service préremplis. */
+function appliquerConfiguration(configuration) {
+  $('code').value = configuration.code;
+  $('url').value = configuration.service;
+  etatQr('✓ QR code lu : code d\'appairage et adresse du service remplis. ' +
+         ($('appareil').value ? 'Touchez « Enregistrer ».' : 'Indiquez le nom de ce téléphone puis touchez « Enregistrer ».'), 'ok');
+  if (!$('appareil').value) $('appareil').focus();
+}
+
+/** Photo du QR code (galerie ou appareil photo) → code d'appairage et adresse du service préremplis. */
 async function scannerQr(fichier) {
   try {
     etatQr('Lecture du QR code…', 'attente');
-    const configuration = lireContenuQr(await lireQrCode(fichier));
-    $('code').value = configuration.code;
-    $('url').value = configuration.service;
-    etatQr('✓ QR code lu : code d\'appairage et adresse du service remplis. ' +
-           ($('appareil').value ? 'Touchez « Enregistrer ».' : 'Indiquez le nom de ce téléphone puis touchez « Enregistrer ».'), 'ok');
-    if (!$('appareil').value) $('appareil').focus();
+    appliquerConfiguration(lireContenuQr(await lireQrCode(fichier)));
   } catch (e) { etatQr(e.message, 'erreur'); }
+}
+
+/** Viseur en direct : le QR code est reconnu dès qu'il est dans l'image. */
+let arreterViseur = null;
+async function ouvrirViseur() {
+  etatQr('');
+  $('aide-viseur').textContent = 'Visez le QR code affiché par l\'ordinateur : il est lu tout seul, sans prendre de photo.';
+  $('viseur').hidden = false;
+  try {
+    const arreter = await demarrerViseur($('video-viseur'), texte => {
+      try { appliquerConfiguration(lireContenuQr(texte)); fermerViseur(); return true; }
+      catch (e) { $('aide-viseur').textContent = e.message; return false; }   // autre QR code : on continue
+    });
+    if ($('viseur').hidden) arreter();   // annulé pendant l'ouverture de la caméra
+    else arreterViseur = arreter;
+  } catch (e) {
+    fermerViseur();
+    etatQr(e.name === 'NotAllowedError'
+      ? 'Accès à la caméra refusé. Autorisez la caméra pour ce site (Chrome : ⋮ → Paramètres → Paramètres des sites → Caméra), ou choisissez une photo du QR code.'
+      : 'Caméra indisponible (' + e.message + ') : choisissez une photo du QR code.', 'erreur');
+  }
+}
+
+function fermerViseur() {
+  arreterViseur?.();
+  arreterViseur = null;
+  $('viseur').hidden = true;
 }
 
 /** Lien de configuration ouvert depuis l'appareil photo du téléphone (…/#config&code=…&service=…). */
@@ -392,7 +422,10 @@ function demarrer() {
   $('envoyer').addEventListener('click', envoyerEnAttente);
   $('effacer-historique').addEventListener('click', effacerHistorique);
   $('ouvrir-reglages').addEventListener('click', () => ouvrirReglages());
-  $('scanner-qr').addEventListener('change', async e => { const f = e.target.files[0]; e.target.value = ''; if (f) await scannerQr(f); });
+  $('scanner-qr').addEventListener('click', ouvrirViseur);
+  $('fermer-viseur').addEventListener('click', fermerViseur);
+  document.addEventListener('visibilitychange', () => { if (document.hidden && arreterViseur) fermerViseur(); });
+  $('photo-qr').addEventListener('change', async e => { const f = e.target.files[0]; e.target.value = ''; if (f) await scannerQr(f); });
   $('retour').addEventListener('click', () => {
     if ($('bandeau').dataset.miseAJour) { location.reload(); return; }
     libererVignettes(); saisie = null; afficher('liste');
