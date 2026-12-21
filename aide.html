@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Tickets GC – installation et aide</title>
+  <meta name="theme-color" content="#0f766e">
+  <link rel="icon" href="icones/icone-192.png" type="image/png">
+  <link rel="stylesheet" href="css/app.css">
+  <style>
+    .vue { line-height: 1.5; }
+    h2 { margin-top: 28px; }
+    ol, ul { padding-left: 22px; } li { margin-bottom: 8px; }
+    .encadre { background: #fff; border: 1px solid var(--bordure); border-radius: 12px; padding: 12px 14px; margin: 12px 0; }
+    .attention { background: #fff7d6; border-color: #f0d77a; }
+    kbd { background: #e4e7eb; border-radius: 6px; padding: 1px 6px; font: inherit; font-weight: 600; }
+    nav a { display: inline-block; margin: 4px 10px 4px 0; color: var(--primaire); }
+  </style>
+</head>
+<body>
+  <header class="entete"><a href="./" class="icone" style="text-decoration:none" aria-label="Retour">‹</a><h1>Installation et aide</h1></header>
+  <main class="vue">
+    <p><strong>Tickets GC</strong> sert à saisir vos dépenses sur le téléphone et à photographier les tickets de caisse ou les
+      garanties. Tout est envoyé automatiquement à l'application <em>Gestion de comptes</em> de l'ordinateur, où vous les validez.</p>
+    <nav><a href="#avant">Avant de commencer</a><a href="#android">Android</a><a href="#iphone">iPhone</a>
+      <a href="#reglages">Réglages</a><a href="#utiliser">Utilisation</a><a href="#questions">Questions</a></nav>
+
+    <h2 id="avant">1. Avant de commencer</h2>
+    <p>Demandez à la personne qui gère <em>Gestion de comptes</em> :</p>
+    <ul>
+      <li>l'<strong>adresse de cette page</strong> (elle commence par <code>https://</code> et se termine par <code>github.io/…</code>) ;</li>
+      <li>le <strong>code d'appairage</strong> : 16 caractères, par exemple <code>K7QM-3XPA-9RTB-HC4W</code> ;</li>
+      <li>l'<strong>adresse du service d'envoi</strong> : elle commence par <code>https://script.google.com/macros/s/</code>.
+        Le plus simple est de la recevoir par SMS ou par mail pour la copier-coller.</li>
+    </ul>
+    <p>Aucun compte, aucune boutique d'applications, rien à payer.</p>
+
+    <h2 id="android">2. Installer sur Android</h2>
+    <ol>
+      <li>Ouvrez l'adresse de l'application dans <strong>Chrome</strong>, pas dans un autre navigateur.</li>
+      <li>Touchez le menu <kbd>⋮</kbd> en haut à droite.</li>
+      <li>Choisissez <strong>Installer l'application</strong>, ou <strong>Ajouter à l'écran d'accueil</strong> puis <strong>Installer</strong>.</li>
+      <li>Confirmez. L'icône verte <strong>Tickets GC</strong> apparaît sur l'écran d'accueil.</li>
+      <li>Fermez Chrome, puis ouvrez <strong>Tickets GC</strong> depuis cette icône. C'est elle qu'il faudra toujours utiliser.</li>
+    </ol>
+    <div class="encadre">Si Chrome affiche directement une bannière « Installer Tickets GC », vous pouvez simplement la toucher.</div>
+
+    <h2 id="iphone">3. Installer sur iPhone</h2>
+    <ol>
+      <li>Ouvrez l'adresse de l'application dans <strong>Safari</strong>. Chrome ou Firefox ne permettent pas l'installation sur iPhone.</li>
+      <li>Touchez le bouton <strong>Partager</strong> <kbd>⬆</kbd> : un carré avec une flèche, en bas de l'écran (en haut sur iPad).</li>
+      <li>Faites défiler et choisissez <strong>Sur l'écran d'accueil</strong>.</li>
+      <li>Laissez le nom <strong>Tickets GC</strong> et touchez <strong>Ajouter</strong>.</li>
+      <li>Ouvrez <strong>Tickets GC</strong> depuis la nouvelle icône de l'écran d'accueil.</li>
+    </ol>
+    <div class="encadre attention"><strong>Important sur iPhone :</strong> utilisez toujours l'icône de l'écran d'accueil.
+      Les réglages et les saisies faits dans Safari ne sont pas partagés avec l'application installée.</div>
+
+    <h2 id="reglages">4. Réglages (une seule fois)</h2>
+    <ol>
+      <li>Dans Tickets GC, touchez la roue <kbd>⚙</kbd> en haut à droite.</li>
+      <li><strong>Nom de ce téléphone</strong> : par exemple « Téléphone de Marie ». Il apparaît dans l'historique de l'ordinateur.</li>
+      <li><strong>Code d'appairage</strong> : les 16 caractères. Les majuscules, les espaces et les tirets n'ont pas d'importance.</li>
+      <li><strong>Adresse du service d'envoi</strong> : collez l'adresse <code>https://script.google.com/…/exec</code>.</li>
+      <li>Touchez <strong>Tester l'envoi</strong>. Le message <span style="color:var(--ok)">✓ Service joignable et code correct</span> doit s'afficher.</li>
+      <li>Touchez <strong>Enregistrer</strong>.</li>
+    </ol>
+
+    <h2 id="utiliser">5. Saisir une dépense</h2>
+    <ol>
+      <li>Touchez <strong>＋ Nouvelle dépense</strong>.</li>
+      <li>Vérifiez la date, puis saisissez le <strong>libellé</strong> et le <strong>montant</strong> (par exemple <code>12,50</code>). Choisissez le mode de paiement.</li>
+      <li>Pour un ticket ou une garantie, touchez <strong>📷 Prendre une photo</strong>. La première fois, autorisez l'accès à l'appareil photo.
+        <strong>🖼️ Choisir une image</strong> prend une photo déjà présente dans la galerie.</li>
+      <li>Pour chaque photo, choisissez <strong>Ticket</strong> ou <strong>Garantie</strong> et la durée de conservation :
+        1 an pour un ticket et 2 ans pour une garantie, à modifier selon la facture.</li>
+      <li>Touchez <strong>Enregistrer et envoyer</strong>. C'est tout : la dépense part automatiquement.</li>
+    </ol>
+    <div class="encadre"><strong>Sans réseau</strong> (magasin en sous-sol, mode avion) : la dépense et ses photos restent sur le
+      téléphone, dans « À envoyer ». Elles partent toutes seules dès que le réseau revient, ou à la prochaine ouverture de l'application.
+      Le bouton <strong>Envoyer maintenant</strong> force un nouvel essai.</div>
+    <p>Une dépense <strong>À envoyer</strong> se modifie ou se supprime en la touchant. Une fois envoyée, elle passe dans
+      <strong>Envoyées</strong> : ses photos sont retirées du téléphone pour libérer de la place, et la ligne disparaît après 30 jours.
+      Toute correction se fait ensuite sur l'ordinateur, au moment de la validation.</p>
+
+    <h2 id="questions">6. Questions fréquentes</h2>
+    <p><strong>Les mises à jour ?</strong> Elles sont automatiques : l'application se met à jour d'elle-même quand elle est ouverte avec du réseau.
+      La version est indiquée en bas de l'écran principal.</p>
+    <p><strong>« Signature invalide »</strong> : le code d'appairage du téléphone ne correspond plus à celui de l'ordinateur. Il a peut-être été
+      changé. Ressaisissez-le dans les réglages.</p>
+    <p><strong>« Service d'envoi injoignable »</strong> : pas de réseau, ou adresse du service mal copiée. Vérifiez-la avec
+      <strong>Tester l'envoi</strong>.</p>
+    <p><strong>L'appareil photo ne s'ouvre pas</strong> : autorisez-le.</p>
+    <ul>
+      <li>Sur Android : Paramètres → Applications → Chrome → Autorisations → Appareil photo.</li>
+      <li>Sur iPhone : Réglages → Safari → Appareil photo → Autoriser.</li>
+    </ul>
+    <p><strong>Changer de téléphone ou réinstaller</strong> : les dépenses <em>déjà envoyées</em> ne sont pas perdues, elles sont sur l'ordinateur.
+      Envoyez d'abord celles qui sont <em>À envoyer</em>, puis refaites l'installation et les réglages sur le nouveau téléphone.</p>
+    <p><strong>Désinstaller</strong> : appui long sur l'icône → <em>Désinstaller</em> sur Android, ou <em>Supprimer l'app</em> sur iPhone.
+      Les dépenses non envoyées sont alors perdues.</p>
+    <p class="pied"><a href="./">Retour à l'application</a></p>
+  </main>
+</body>
+</html>

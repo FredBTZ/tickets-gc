@@ -1,0 +1,18 @@
+# Tickets GC – contexte pour Claude
+
+PWA (HTML/CSS/JS modules, sans build) d'envoi de dépenses vers l'appli de bureau `..\ApplicationBancaire` (réception : `src/GestionComptes.Core/Mobile/`).
+L'utilisateur échange en français et souhaite qu'on lui explique ce qui est fait. Architecture et mise en service : `README.md` (lire par section).
+
+## Fichiers
+- `js/app.js` (vues, envoi par lots, réglages localStorage `gc.*`) · `js/format.js` (enveloppe signée, partagée avec `FormatMobile.cs`) · `js/stockage.js` (IndexedDB) · `js/photos.js`
+- `sw.js` (cache hors ligne : liste FICHIERS à tenir à jour) · `manifest.webmanifest` · `aide.html` (notice téléphone) · `apps-script/Code.gs` (service d'envoi Google)
+
+## Règles
+- Toute modification publiée : augmenter `VERSION` (sw.js) **et** `VERSION_APP` (app.js) ensemble ; nouveau fichier → l'ajouter à FICHIERS.
+- Format `GestionComptes-Mobile` v1 : changer JS, `Code.gs` et `FormatMobile.cs` ensemble ; test croisé de signature des deux côtés.
+- Aucun secret dans ce dépôt (public sur GitHub Pages). Le code d'appairage n'est que dans les téléphones, la propriété du script et l'appli de bureau.
+- Push GitHub / redéploiement Apps Script : seulement à la demande de l'utilisateur.
+- CSS : `[hidden]` doit rester prioritaire (`display:none !important`).
+
+## Commandes
+- `node --test tests/` · `node outils/essai_navigateur.mjs <photo.jpg> <dossier_captures>` (Edge headless, mobile simulé, envoi intercepté)

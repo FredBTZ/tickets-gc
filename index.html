@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Tickets GC – envoi de dépenses</title>
+  <meta name="description" content="Saisie des dépenses et photos de tickets ou garanties, envoyées à l'application Gestion de comptes.">
+  <meta name="theme-color" content="#0f766e">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="Tickets GC">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icones/icone-192.png" type="image/png">
+  <link rel="apple-touch-icon" href="icones/apple-touch-icon.png">
+  <link rel="stylesheet" href="css/app.css">
+  <script type="module" src="js/app.js"></script>
+</head>
+<body>
+  <header class="entete">
+    <button id="retour" class="icone" hidden aria-label="Retour">‹</button>
+    <h1 id="titre">Tickets GC</h1>
+    <button id="ouvrir-reglages" class="icone" aria-label="Réglages">⚙</button>
+  </header>
+
+  <div id="bandeau" class="bandeau" hidden></div>
+
+  <!-- ================= Liste ================= -->
+  <main id="vue-liste" class="vue">
+    <button id="nouvelle" class="principal grand">＋ Nouvelle dépense</button>
+    <p id="etat-envoi" class="etat"></p>
+    <button id="envoyer" class="secondaire" hidden>Envoyer maintenant</button>
+
+    <h2 id="titre-attente">À envoyer</h2>
+    <ul id="liste-attente" class="liste"></ul>
+    <p id="vide-attente" class="discret">Aucune dépense en attente.</p>
+
+    <h2>Envoyées</h2>
+    <ul id="liste-envoyees" class="liste"></ul>
+    <p id="vide-envoyees" class="discret">Aucune dépense envoyée ces 30 derniers jours.</p>
+    <p class="pied"><a href="aide.html">Aide et installation</a> · <span id="version"></span></p>
+  </main>
+
+  <!-- ================= Saisie ================= -->
+  <form id="vue-saisie" class="vue" hidden novalidate>
+    <label>Date <input type="date" id="date" required></label>
+    <label>Libellé <input type="text" id="libelle" maxlength="150" list="libelles" autocomplete="off" required placeholder="Courses, carburant, pharmacie…"></label>
+    <datalist id="libelles"></datalist>
+    <label>Montant (€) <input type="text" id="montant" inputmode="decimal" autocomplete="off" required placeholder="0,00"></label>
+    <label>Mode de paiement
+      <select id="mode">
+        <option value="CARTE_BANCAIRE">Carte bancaire</option>
+        <option value="ESPECES">Espèces</option>
+        <option value="CHEQUE">Chèque</option>
+        <option value="VIREMENT">Virement</option>
+        <option value="PRELEVEMENT">Prélèvement</option>
+        <option value="AUTRE">Autre</option>
+      </select>
+    </label>
+    <label>Commentaire (facultatif) <input type="text" id="commentaire" maxlength="500"></label>
+
+    <h2>Tickets et garanties</h2>
+    <div class="boutons-photo">
+      <label class="bouton secondaire">📷 Prendre une photo<input type="file" id="photo-camera" accept="image/*" capture="environment" hidden></label>
+      <label class="bouton secondaire">🖼️ Choisir une image<input type="file" id="photo-galerie" accept="image/*" multiple hidden></label>
+    </div>
+    <ul id="liste-photos" class="photos"></ul>
+
+    <p id="erreur-saisie" class="erreur" hidden></p>
+    <div class="actions">
+      <button type="submit" class="principal grand" id="enregistrer">Enregistrer et envoyer</button>
+      <button type="button" class="danger" id="supprimer" hidden>Supprimer cette dépense</button>
+    </div>
+  </form>
+
+  <!-- ================= Réglages ================= -->
+  <form id="vue-reglages" class="vue" hidden novalidate>
+    <p class="discret">À renseigner une seule fois. Le code d'appairage est affiché dans l'application Gestion de comptes
+      (bouton « Mobile… » → Paramètres) ; l'adresse du service d'envoi est fournie à l'installation.</p>
+    <label>Nom de ce téléphone <input type="text" id="appareil" maxlength="60" placeholder="Téléphone de …" required></label>
+    <label>Code d'appairage <input type="text" id="code" maxlength="19" autocapitalize="characters" autocomplete="off" spellcheck="false" placeholder="XXXX-XXXX-XXXX-XXXX" required></label>
+    <label>Adresse du service d'envoi <input type="url" id="url" placeholder="https://script.google.com/macros/s/…/exec" required></label>
+    <p id="erreur-reglages" class="erreur" hidden></p>
+    <div class="actions">
+      <button type="submit" class="principal grand">Enregistrer</button>
+      <button type="button" class="secondaire" id="tester">Tester l'envoi</button>
+    </div>
+  </form>
+
+  <template id="modele-depense">
+    <li><div class="ligne"><span class="libelle"></span><span class="montant"></span></div>
+        <div class="details"></div></li>
+  </template>
+  <template id="modele-photo">
+    <li><img alt="Photo">
+      <div class="champs-photo">
+        <select class="type"><option value="TICKET">Ticket</option><option value="GARANTIE">Garantie</option></select>
+        <span class="duree">à garder <input type="number" class="duree-valeur" min="1" max="999" inputmode="numeric">
+          <select class="duree-unite"><option value="SEMAINE">semaine(s)</option><option value="MOIS">mois</option><option value="ANNEE">an(s)</option></select></span>
+        <input type="text" class="description" maxlength="300" placeholder="Description (facultatif)">
+        <button type="button" class="retirer danger petit">Retirer</button>
+      </div></li>
+  </template>
+</body>
+</html>
