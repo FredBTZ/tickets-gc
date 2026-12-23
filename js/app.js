@@ -6,7 +6,7 @@ import { compresser, enBase64 } from './photos.js';
 import { lireFragment, lireContenuQr, MOTIF_SERVICE } from './configuration.js';
 import { lireQrCode, demarrerViseur } from './qr.js';
 
-export const VERSION_APP = '1.1.1';            // à augmenter avec VERSION dans sw.js à chaque publication
+export const VERSION_APP = '1.2.0';            // à augmenter avec VERSION dans sw.js à chaque publication
 const JOURS_CONSERVATION_ENVOYEES = 30;
 const MAX_DEPENSES_PAR_ENVOI = 20;
 const MAX_OCTETS_PAR_ENVOI = 12 * 1024 * 1024;  // photos (avant base64) par requête
@@ -37,6 +37,7 @@ let saisie = null;   // dépense en cours d'édition : {id, existante, pieces:[{
 
 function afficher(vue) {
   vueCourante = vue;
+  if (vue !== 'liste') selection = null;   // le mode sélection ne survit pas à un changement d'écran
   for (const v of ['liste', 'saisie', 'reglages']) $('vue-' + v).hidden = v !== vue;
   $('retour').hidden = vue === 'liste';
   $('ouvrir-reglages').hidden = vue !== 'liste';
@@ -61,10 +62,23 @@ async function rafraichirListe() {
   const attente = toutes.filter(d => d.statut === 'a_envoyer');
   const envoyees = toutes.filter(d => d.statut === 'envoyee');
   remplir($('liste-attente'), attente, ouvrirSaisie);
-  remplir($('liste-envoyees'), envoyees, renvoyer);
+  if (selection) {   // garde seulement les dépenses encore présentes (un renvoi ou un effacement a pu en retirer)
+    const ids = new Set(envoyees.map(d => d.id));
+    for (const id of selection) if (!ids.has(id)) selection.delete(id);
+    if (!envoyees.length) selection = null;
+  }
+  remplir($('liste-envoyees'), envoyees, selection ? basculerSelection : renvoyer);
+  if (selection) for (const li of $('liste-envoyees').children) {
+    li.classList.add('selectionnable');
+    li.setAttribute('role', 'checkbox');
+    li.setAttribute('aria-checked', String(selection.has(li.dataset.id)));
+  }
   $('vide-attente').hidden = attente.length > 0;
   $('vide-envoyees').hidden = envoyees.length > 0;
-  $('effacer-historique').hidden = $('aide-envoyees').hidden = envoyees.length === 0;
+  $('boutons-historique').hidden = !!selection || envoyees.length === 0;
+  $('aide-envoyees').hidden = !!selection || envoyees.length === 0;
+  $('barre-selection').hidden = !selection;
+  majBarreSelection();
   const enErreur = attente.filter(d => d.erreur).length;
   $('titre-attente').textContent = attente.length ? `À envoyer (${attente.length})` : 'À envoyer';
   $('envoyer').hidden = attente.length === 0;
@@ -78,6 +92,7 @@ async function rafraichirListe() {
 function remplir(ul, depenses, action) {
   ul.replaceChildren(...depenses.map(d => {
     const li = $('modele-depense').content.firstElementChild.cloneNode(true);
+    li.dataset.id = d.id;
     li.querySelector('.libelle').textContent = d.libelle;
     li.querySelector('.montant').textContent = euros(d.montant);
     const photos = d.pieces.length ? ` · ${d.pieces.length} photo(s)` : '';
@@ -90,7 +105,7 @@ function remplir(ul, depenses, action) {
       alerte.textContent = `⚠ Échec de l'envoi le ${new Date(d.erreur.le).toLocaleString('fr-FR', { dateStyle: 'short', timeStyle: 'short' })} : ${d.erreur.message}`;
     }
     li.classList.add('cliquable');
-    li.addEventListener('click', () => action(d.id));
+    li.addEventListener('click', () => action(d.id, li));
     return li;
   }));
 }
@@ -285,6 +300,50 @@ async function effacerHistorique() {
   rafraichirListe();
 }
 
+// ------------------------------------------------------------------ Sélection dans l'historique
+let selection = null;   // Set des identifiants cochés dans « Envoyées », ou null hors mode sélection
+
+function entrerSelection() { selection = new Set(); rafraichirListe(); }
+function quitterSelection() { selection = null; rafraichirListe(); }
+
+function basculerSelection(id, li) {
+  if (selection.has(id)) selection.delete(id); else selection.add(id);
+  li.setAttribute('aria-checked', String(selection.has(id)));
+  majBarreSelection();
+}
+
+function majBarreSelection() {
+  if (!selection) return;
+  const n = selection.size, total = $('liste-envoyees').children.length;
+  $('compte-selection').textContent = n ? `${n} dépense(s) sélectionnée(s) sur ${total}.` : 'Touchez les dépenses à supprimer du téléphone.';
+  $('supprimer-selection').disabled = n === 0;
+  $('supprimer-selection').textContent = n ? `Supprimer la sélection (${n})` : 'Supprimer la sélection';
+  $('tout-selectionner').textContent = n === total ? 'Tout désélectionner' : 'Tout sélectionner';
+}
+
+function toutSelectionner() {
+  const lignes = [...$('liste-envoyees').children];
+  const tout = selection.size < lignes.length;
+  selection = new Set(tout ? lignes.map(li => li.dataset.id) : []);
+  for (const li of lignes) li.setAttribute('aria-checked', String(tout));
+  majBarreSelection();
+}
+
+/** Supprime du téléphone les dépenses envoyées cochées (et leurs photos) ; elles restent dans Gestion de comptes. */
+async function supprimerSelection() {
+  const ids = [...selection];
+  if (!ids.length) return;
+  if (!confirm(`Supprimer du téléphone ${ids.length} dépense(s) envoyée(s) et leurs photos ?\n\n` +
+               'Elles restent dans Gestion de comptes.')) return;
+  for (const id of ids) {   // vérifie le statut : une dépense remise en envoi entre-temps n'est pas supprimée
+    const d = await obtenir(id);
+    if (d?.statut === 'envoyee') await supprimer(id);
+  }
+  selection = null;
+  etatEnvoi(`${ids.length} dépense(s) supprimée(s) de l'historique.`, 'ok');
+  rafraichirListe();
+}
+
 /** POST en text/plain (requête « simple » : pas de pré-vérification CORS, compatible Apps Script). */
 async function appelerService(corps) {
   let reponse;
@@ -421,6 +480,10 @@ function demarrer() {
   $('nouvelle').addEventListener('click', () => ouvrirSaisie(null));
   $('envoyer').addEventListener('click', envoyerEnAttente);
   $('effacer-historique').addEventListener('click', effacerHistorique);
+  $('selectionner').addEventListener('click', entrerSelection);
+  $('annuler-selection').addEventListener('click', quitterSelection);
+  $('tout-selectionner').addEventListener('click', toutSelectionner);
+  $('supprimer-selection').addEventListener('click', supprimerSelection);
   $('ouvrir-reglages').addEventListener('click', () => ouvrirReglages());
   $('scanner-qr').addEventListener('click', ouvrirViseur);
   $('fermer-viseur').addEventListener('click', fermerViseur);

@@ -62,3 +62,14 @@ button:disabled { opacity: .55; }
 .titre-section button { width: auto; margin: 0; }
 .liste li.en-erreur { border: 2px solid var(--danger); background: #fdecea; }
 .alerte { margin-top: 6px; font-size: 14px; font-weight: 600; color: var(--danger); }
+.boutons-titre { display: flex; gap: 6px; flex-wrap: wrap; justify-content: flex-end; }
+.barre-selection { display: grid; gap: 8px; padding: 6px 0 10px; }
+.barre-selection p { margin: 0; }
+.boutons-selection { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.boutons-selection button, #supprimer-selection { width: 100%; margin: 0; }
+.liste li.selectionnable { position: relative; padding-left: 46px; }
+.liste li.selectionnable::before { content: ''; position: absolute; left: 12px; top: 50%; width: 22px; height: 22px; margin-top: -11px;
+                                   border: 2px solid var(--bordure); border-radius: 6px; background: #fff; }
+.liste li.selectionnable[aria-checked="true"] { border-color: var(--danger); background: #fdecea; }
+.liste li.selectionnable[aria-checked="true"]::before { content: '✓'; border-color: var(--danger); background: var(--danger); color: #fff;
+                                                        font-size: 16px; font-weight: 700; line-height: 18px; text-align: center; }

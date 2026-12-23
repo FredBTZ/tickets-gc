@@ -115,6 +115,6 @@ Le format des données (`version: 1` dans l'enveloppe) est partagé avec `Gestio
 ## Limites
 
 - Gmail gratuit : environ **100 mails par jour** envoyés par le script, et 25 Mo par mail. L'application regroupe au plus 20 dépenses et 12 Mo par envoi.
-- Photos réduites à 1800 px (environ 100 à 400 Ko). Elles restent sur le téléphone après l'envoi (renvoi possible) jusqu'à « Effacer l'historique » ou 30 jours.
+- Photos réduites à 1800 px (environ 100 à 400 Ko). Elles restent sur le téléphone après l'envoi (renvoi possible) jusqu'à « Effacer l'historique », leur suppression par « Sélectionner » ou 30 jours.
 - Envoi refusé ou impossible : dépense marquée en erreur (encadrée en rouge, motif affiché) jusqu'au prochain envoi réussi. Renvoi d'une dépense envoyée : même identifiant, donc reconnu comme doublon par Gestion de comptes s'il était déjà arrivé.
 - iPhone : installation uniquement depuis **Safari**. Les données de l'application installée sont séparées de celles de Safari.

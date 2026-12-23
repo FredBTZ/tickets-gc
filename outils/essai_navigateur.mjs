@@ -163,6 +163,26 @@ try {
     && createHash('sha256').update(Buffer.from(renvoi.photos[0].base64, 'base64')).digest('hex') === dr.pieces[0].sha256;
   await capture('6-apres-renvoi.png');
 
+  // 9 bis. Sélection dans l'historique : Annuler ne supprime rien, puis suppression de la seule ligne cochée
+  await evaluer("document.getElementById('selectionner').click()");
+  await jusqua("!document.getElementById('barre-selection').hidden && document.querySelectorAll('#liste-envoyees li.selectionnable').length === 2");
+  const avantSelection = requetes.length;
+  await evaluer("[...document.querySelectorAll('#liste-envoyees li')].find(li => li.textContent.includes('Pharmacie')).click()");
+  controles['sélection : une ligne cochée, pas de renvoi'] = await evaluer(
+    "document.querySelectorAll('#liste-envoyees li[aria-checked=\"true\"]').length === 1 && !document.getElementById('supprimer-selection').disabled"
+    + " && document.getElementById('supprimer-selection').textContent.includes('(1)')") && requetes.length === avantSelection;
+  await capture('6b-selection.png');
+  await evaluer("document.getElementById('annuler-selection').click()");
+  await jusqua("document.getElementById('barre-selection').hidden && document.querySelectorAll('#liste-envoyees li.selectionnable').length === 0");
+  controles['annuler : rien supprimé'] = await evaluer("document.querySelectorAll('#liste-envoyees li').length === 2");
+  await evaluer("document.getElementById('selectionner').click()");
+  await jusqua("document.querySelectorAll('#liste-envoyees li.selectionnable').length === 2");
+  await evaluer("[...document.querySelectorAll('#liste-envoyees li')].find(li => li.textContent.includes('Pharmacie')).click()");
+  await evaluer("document.getElementById('supprimer-selection').click()");
+  await jusqua("document.getElementById('barre-selection').hidden && document.querySelectorAll('#liste-envoyees li').length === 1");
+  controles['sélection supprimée, autre ligne conservée'] = await evaluer(
+    "document.querySelector('#liste-envoyees li').textContent.includes('Supermarché') && !document.getElementById('boutons-historique').hidden") && requetes.length === avantSelection;
+
   // 10. Effacer l'historique : seules les dépenses envoyées sans erreur disparaissent
   serviceEnErreur = true;
   await evaluer("document.getElementById('nouvelle').click()");
@@ -173,7 +193,7 @@ try {
   await jusqua("document.querySelectorAll('#liste-envoyees li').length === 0");
   await attendre(300);
   controles['historique effacé, dépense en erreur conservée'] = await evaluer(
-    "document.querySelectorAll('#liste-attente li.en-erreur').length === 1 && document.getElementById('effacer-historique').hidden");
+    "document.querySelectorAll('#liste-attente li.en-erreur').length === 1 && document.getElementById('boutons-historique').hidden");
   await capture('7-historique-efface.png');
 
   // 11. Réglages : une photo sans QR code est refusée (bouton « ou choisir une photo du QR code »), le QR code de l'ordinateur remplit le code et le service

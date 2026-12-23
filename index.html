@@ -36,8 +36,17 @@
     <p id="vide-attente" class="discret">Aucune dépense en attente.</p>
 
     <div class="titre-section"><h2>Envoyées</h2>
-      <button type="button" id="effacer-historique" class="secondaire petit" hidden>Effacer l'historique</button></div>
+      <div id="boutons-historique" class="boutons-titre" hidden>
+        <button type="button" id="selectionner" class="secondaire petit">Sélectionner</button>
+        <button type="button" id="effacer-historique" class="secondaire petit">Effacer l'historique</button></div></div>
     <p id="aide-envoyees" class="discret" hidden>Une dépense n'est pas arrivée dans Gestion de comptes ? Touchez-la pour la renvoyer.</p>
+    <div id="barre-selection" class="barre-selection" hidden>
+      <p id="compte-selection" class="discret">Touchez les dépenses à supprimer du téléphone.</p>
+      <div class="boutons-selection">
+        <button type="button" id="tout-selectionner" class="secondaire petit">Tout sélectionner</button>
+        <button type="button" id="annuler-selection" class="secondaire petit">Annuler</button></div>
+      <button type="button" id="supprimer-selection" class="danger" disabled>Supprimer la sélection</button>
+    </div>
     <ul id="liste-envoyees" class="liste"></ul>
     <p id="vide-envoyees" class="discret">Aucune dépense envoyée ces 30 derniers jours.</p>
     <p class="pied"><a href="aide.html">Aide et installation</a> · <span id="version"></span></p>
